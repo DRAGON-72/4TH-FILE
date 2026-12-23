@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini-Dora Squad Commander</title>
+  <style>
+    :root {
+      --dora-blue: #0096e6;
+      --dora-blue-dark: #006da8;
+      --dora-blue-soft: #e6f5ff;
+      --dora-red: #e63946;
+      --dora-red-dark: #c11f2c;
+      --dora-red-soft: #fdebed;
+      --dora-gold: #f4c430;
+      --dora-gold-dark: #9c7400;
+      --dora-gold-soft: #fff8dc;
+      --ink: #132238;
+      --ink-muted: #4a5d75;
+      --surface: #ffffff;
+      --bg: #eff8ff;
+      --border: #cfe4f5;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-card: 0 8px 24px rgba(0, 109, 168, 0.1);
+      --shadow-soft: 0 4px 12px rgba(19, 34, 56, 0.06);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Trebuchet MS", system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(0, 150, 230, 0.14) 0, transparent 36%),
+        radial-gradient(circle at 88% 18%, rgba(244, 196, 48, 0.18) 0, transparent 30%),
+        radial-gradient(rgba(0, 150, 230, 0.08) 1.5px, transparent 1.5px);
+      background-size: 100% 100%, 100% 100%, 24px 24px;
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--dora-blue-dark);
+      outline-offset: 2px;
+    }
+
+    .app-shell {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+
+    /* Header */
+    .hero-header {
+      background: linear-gradient(135deg, var(--dora-blue) 0%, #007ec4 100%);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 24px 28px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      border: 3px solid #ffffff;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .bell-emblem {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: #ffffff;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.14);
+      flex-shrink: 0;
+      border: 3px solid var(--dora-red);
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: clamp(1.45rem, 2.8vw, 2rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+    }
+
+    .hero-subtitle {
+      margin: 4px 0 0;
+      font-size: 0.96rem;
+      color: #eaf7ff;
+      font-weight: 500;
+    }
+
+    .summary-stats {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--ink);
+      border-radius: var(--radius-md);
+      padding: 10px 16px;
+      min-width: 88px;
+      text-align: center;
+      box-shadow: var(--shadow-soft);
+      border-bottom: 3px solid var(--dora-gold);
+    }
+
+    .stat-value {
+      display: block;
+      font-size: 1.45rem;
+      font-weight: 800;
+      line-height: 1.1;
+      color: var(--dora-blue-dark);
+    }
+
+    .stat-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    /* Section Headings */
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 28px 0 14px;
+    }
+
+    .section-heading h2 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-hint {
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    /* Squad Roster */
+    .squad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    @media (max-width: 820px) {
+      .squad-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .dora-card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+      border: 2px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .dora-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(0, 109, 168, 0.14);
+    }
+
+    .dora-card[data-member="red"] {
+      border-top: 6px solid var(--dora-red);
+    }
+
+    .dora-card[data-member="blue"] {
+      border-top: 6px solid var(--dora-blue);
+    }
+
+    .dora-card[data-member="yellow"] {
+      border-top: 6px solid var(--dora-gold);
+    }
+
+    .dora-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .dora-avatar {
+      width: 76px;
+      height: 76px;
+      flex-shrink: 0;
+      transition: transform 0.25s ease;
+    }
+
+    .dora-card.cheering .dora-avatar {
+      transform: scale(1.1) rotate(-4deg);
+    }
+
+    .dora-name {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .dora-role {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .role-red {
+      background: var(--dora-red-soft);
+      color: var(--dora-red-dark);
+    }
+
+    .role-blue {
+      background: var(--dora-blue-soft);
+      color: var(--dora-blue-dark);
+    }
+
+    .role-yellow {
+      background: var(--dora-gold-soft);
+      color: var(--dora-gold-dark);
+    }
+
+    .energy-block {
+      background: #f7fbff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .energy-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .energy-value {
+      color: var(--dora-blue-dark);
+      font-size: 0.96rem;
+    }
+
+    .energy-track {
+      width: 100%;
+      height: 12px;
+      background: #dfeef9;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .energy-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .energy-fill-red {
+      background: linear-gradient(90deg, #e63946, #ff6b6b);
+    }
+
+    .energy-fill-blue {
+      background: linear-gradient(90deg, #0077b6, #0096e6);
+    }
+
+    .energy-fill-yellow {
+      background: linear-gradient(90deg, #d99b00, #f4c430);
+    }
+
+    .treat-meta {
+      margin-top: 8px;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+    }
+
+    .feed-btn {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 2px solid #d49b00;
+      background: var(--dora-gold);
+      color: var(--ink);
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .feed-btn:hover {
+      background: #ffd24c;
+    }
+
+    .feed-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Mission Control */
+    .mission-panel {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-card);
+      border: 2px solid var(--border);
+    }
+
+    .task-form {
+      display: grid;
+      grid-template-columns: 1fr 210px auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    @media (max-width: 720px) {
+      .task-form {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .text-input,
+    .select-input {
+      height: 44px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      border: 2px solid #b9d7ee;
+      background: #ffffff;
+      color: var(--ink);
+      font-size: 0.96rem;
+      font-family: inherit;
+      transition: border-color 0.15s ease;
+    }
+
+    .text-input:focus,
+    .select-input:focus {
+      border-color: var(--dora-blue);
+    }
+
+    .add-btn {
+      height: 44px;
+      padding: 0 20px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: var(--dora-blue-dark);
+      color: #ffffff;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .add-btn:hover {
+      background: #005788;
+    }
+
+    .add-btn:active {
+      transform: scale(0.98);
+    }
+
+    .mission-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 20px 0 14px;
+      padding-bottom: 14px;
+      border-bottom: 2px dashed var(--border);
+    }
+
+    .filter-group {
+      display: inline-flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 2px solid var(--border);
+      background: #f5faff;
+      color: var(--ink);
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--dora-blue);
+      background: var(--dora-blue-soft);
+    }
+
+    .filter-btn[aria-pressed="true"] {
+      background: var(--dora-blue-dark);
+      border-color: var(--dora-blue-dark);
+      color: #ffffff;
+    }
+
+    .live-status {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    /* Task List */
+    .task-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border);
+      background: #fbfdff;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .task-item:hover {
+      border-color: #9ecce8;
+    }
+
+    .task-item.is-done {
+      background: #f3f7fa;
+      border-color: #dce7f0;
+    }
+
+    .task-main {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .task-checkbox {
+      width: 22px;
+      height: 22px;
+      accent-color: var(--dora-blue-dark);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .task-title {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--ink);
+      word-break: break-word;
+    }
+
+    .task-item.is-done .task-title {
+      text-decoration: line-through;
+      color: var(--ink-muted);
+    }
+
+    .task-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .assignee-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+
+    .badge-red {
+      background: var(--dora-red-soft);
+      color: var(--dora-red-dark);
+    }
+    .badge-red .badge-dot {
+      background: var(--dora-red);
+    }
+
+    .badge-blue {
+      background: var(--dora-blue-soft);
+      color: var(--dora-blue-dark);
+    }
+    .badge-blue .badge-dot {
+      background: var(--dora-blue);
+    }
+
+    .badge-yellow {
+      background: var(--dora-gold-soft);
+      color: var(--dora-gold-dark);
+    }
+    .badge-yellow .badge-dot {
+      background: #d99b00;
+    }
+
+    .delete-btn {
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid #f0b8be;
+      background: #fff5f6;
+      color: var(--dora-red-dark);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .delete-btn:hover {
+      background: var(--dora-red-dark);
+      color: #ffffff;
+      border-color: var(--dora-red-dark);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      border: 2px dashed var(--border);
+      border-radius: var(--radius-md);
+      color: var(--ink-muted);
+      font-weight: 600;
+      background: #f9fcff;
+    }
+
+    .app-footer {
+      margin-top: 28px;
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hero-header">
+      <div class="hero-brand">
+        <div class="bell-emblem" aria-hidden="true">
+          <svg width="36" height="36" viewBox="0 0 48 48" fill="none">
+            <circle cx="24" cy="23" r="16" fill="#f4c430" stroke="#9c7400" stroke-width="2.5"/>
+            <rect x="9" y="18" width="30" height="5" rx="2.5" fill="#ffd966" stroke="#9c7400" stroke-width="1.5"/>
+            <circle cx="24" cy="28" r="3.5" fill="#132238"/>
+            <line x1="24" y1="31.5" x2="24" y2="39" stroke="#132238" stroke-width="2.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="hero-title">Mini-Dora Squad Commander</h1>
+          <p class="hero-subtitle">Assign 4D-pocket missions &amp; keep your Mini-Doras fueled with dorayaki!</p>
+        </div>
+      </div>
+
+      <div class="summary-stats" aria-label="Mission summary counts">
+        <div class="stat-pill">
+          <span class="stat-value" id="total-count">0</span>
+          <span class="stat-label">Total</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-value" id="active-count">0</span>
+          <span class="stat-label">Active</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-value" id="done-count">0</span>
+          <span class="stat-label">Done</span>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section aria-labelledby="squad-heading">
+        <div class="section-heading">
+          <h2 id="squad-heading">Mini-Dora Squad</h2>
+          <span class="section-hint">Feed dorayaki to boost squad energy (+10%)</span>
+        </div>
+
+        <div class="squad-grid" id="squad-grid">
+          <!-- Red Mini-Dora -->
+          <article class="dora-card" data-member="red" aria-labelledby="name-red">
+            <div class="dora-header">
+              <svg class="dora-avatar" viewBox="0 0 100 100" role="img" aria-label="Red Mini-Dora smiling face">
+                <circle cx="50" cy="50" r="44" fill="#e63946" stroke="#132238" stroke-width="3"/>
+                <ellipse cx="50" cy="58" rx="35" ry="30" fill="#ffffff" stroke="#132238" stroke-width="2.5"/>
+                <ellipse cx="41" cy="34" rx="9" ry="11" fill="#ffffff" stroke="#132238" stroke-width="2.5"/>
+                <ellipse cx="59" cy="34" rx="9" ry="11" fill="#ffffff" stroke="#132238" stroke-width="2.5"/>
+                <circle cx="43" cy="35" r="3.5" fill="#132238"/>
+                <circle cx="57" cy="35" r="3.5" fill="#132238"/>
+                <circle cx="50" cy="46" r="6" fill="#e63946" stroke="#132238" stroke-width="2"/>
+                <circle cx="48" cy="44" r="1.8" fill="#ffffff"/>
+                <line x1="50" y1="52" x2="50" y2="66" stroke="#132238" stroke-width="2.5" stroke-linecap="round"/>
+                <path d="M33 63 Q50 78 67 63" fill="none" stroke="#132238" stroke-width="2.8" stroke-linecap="round"/>
+                <line x1="17" y1="48" x2="34" y2="51" stroke="#132238" stroke-width="2" stroke-linecap="round"/>
+                <line x1="16" y1="56" x2="34" y2="56" stroke="#132238" stroke-width="2" stroke-linecap="round"/>
+                <line x1="18" y1="64" x2="35" y2="61" stroke="#132238" stroke-width="2" stroke-linecap="round"/>
+                <line x1="83" y1="48" x2="66" y2="51" stroke="#132238" stroke-width="2" stroke-linecap="round"/>
+                <line x1="84" y1="56" x2="66" y2="56" stroke="#132238" stroke-width="2" stroke-linecap="round"/>
+                <line x1="82" y1="64" x2="65" y2="61" stroke="#132238" stroke-width="2" stroke-linecap="round"/>
+                <rect x="26" y="83" width="48" height="7" rx="3.5" fill="#0096e6" stroke="#132238" stroke-width="2"/>
+                <circle cx="50" cy="89" r="6" fill="#f4c430" stroke="#132238" stroke-width="2"/>
+              </svg>
+              <div>
+                <h3 class="dora-name" id="name-red">Red Mini-Dora</h3>
+                <span class="dora-role role-red">Gadget Recon</span>
+              </div>
+            </div>
+
+            <div class="energy-block">
+              <div class="energy-row">
+                <span>Energy &amp; Happiness</span>
+                <span class="energy-value" id="energy-red">70%</span>
+              </div>
+              <div class="energy-track" role="progressbar" aria-label="Red Mini-Dora energy" aria-valuemin="0" aria-valuemax="100" aria-valuenow="70" id="bar-wrap-red">
+                <div class="energy-fill energy-fill-red" id="bar-red" style="width: 70%;"></div>
+              </div>
+              <div class="treat-meta">
+                <span>Dorayaki eaten: <strong id="treats-red">2</strong></span>
+                <span id="mood-red">Ready!</span>
+              </div>
+            </div>
+
+            <button type="button" class="feed-btn" id="feed-red" data-member="red" aria-label="Feed Dorayaki to Red Mini-Dora">
+              <svg width="20" height="20" viewBox="0 0 32 32" aria-hidden="true">
+                <ellipse cx="16" cy="19" rx="13" ry="7" fill="#c97b2c" stroke="#5e3208" stroke-width="1.8"/>
+                <ellipse cx="16" cy="16" rx="12" ry="4" fill="#5c2c16"/>
+                <ellipse cx="16" cy="13" rx="13" ry="7" fill="#e59a45" stroke="#5e3208" stroke-width="1.8"/>
+              </svg>
+              Feed Dorayaki
+            </button>
+          </article>
+
+          <!-- Blue Mini-Dora -->
+          <article class="dora-card" data-member="blue" aria-labelledby="name-blue">
+            <div class="dora-header">
+              <svg class="dora-avatar" viewBox="0 0 100 100" role="img" aria-label="Blue Mini-Dora smiling face">
+                <circle cx="50" cy="50" r="44" fill="#0096e6" stroke="#132238" stroke-width="3"/>
+                <ellipse cx="50" cy="58" rx="35" ry="30" fill="#ffffff" stroke="#132238" stroke-width="2.5"/>
+                <ellipse cx="41" cy="34" rx="9" ry="11" fill="#ffffff" stroke="#132238" stroke-width="2.5"/>
+                <ellipse cx="59" cy="34" rx="9" ry="11" fill="#ffffff" stroke="#132238" stroke-width="2.5"/>
+                <circle cx="43" cy="35" r="3.5" fill="#132238"/>
+                <circle cx="57" cy="35" r="3.5" fill="#132238"/>
+                <circle cx="50" cy="46" r="6" fill="#e63946" stroke="#132238" stroke-width="2"/>
+                <circle cx="48" cy="44" r="1.8" fill="#ffffff"/>
+                <line x1="50" y1="52" x2="50" y2="66" stroke="#132238" stroke-width="2.5" stroke-linecap="round"/>
+                <path d="M33 63 Q50 78 67 63" fill="none" stroke="#132238" stroke-width="2.8" stroke-linecap="round"/>
+                <line x1="17" y1="48" x2="34" y2="51" stroke="#132238" stroke-width="2" stroke-linecap="round"/>
+                <line x1="16" y1="56" x2="34" y2="56" stroke="#132238" stroke-width="2" stroke-linecap="round"/>
+                <line x1="18" y1="64" x2="35" y2="61" stroke="#132238" stroke-width="2" stroke-linecap="round"/>
+                <line x1="83" y1="48" x2="66" y2="51" stroke="#132238" stroke-width="2" stroke-linecap="round"/>
+                <line x1="84" y1="56" x2="66" y2="56" stroke="#132238" stroke-width="2" stroke-linecap="round"/>
+                <line x1="82" y1="64" x2="65" y2="61" stroke="#132238" stroke-width="2" stroke-linecap="round"/>
+                <rect x="26" y="83" width="48" height="7" rx="3.5" fill="#e63946" stroke="#132238" stroke-width="2"/>
+                <circle cx="50" cy="89" r="6" fill="#f4c430" stroke="#132238" stroke-width="2"/>
+              </svg>
+              <div>
+                <h3 class="dora-name" id="name-blue">Blue Mini-Dora</h3>
+                <span class="dora-role role-blue">Time-Pocket Ops</span>
+              </div>
+            </div>
+
+            <div class="energy-block">
+              <div class="energy-row">
+                <span>Energy &amp; Happiness</span>
+                <span class="energy-value" id="energy-blue">80%</span>
+              </div>
+              <div class="energy-track" role="progressbar" aria-label="Blue Mini-Dora energy" aria-valuemin="0" aria-valuemax="100" aria-valuenow="80" id="bar-wrap-blue">
+                <div class="energy-fill energy-fill-blue" id="bar-blue" style="width: 80%;"></div>
+              </div>
+              <div class="treat-meta">
+                <span>Dorayaki eaten: <strong id="treats-blue">3</strong></span>
+                <span id="mood-blue">Cheerful!</span>
+              </div>
+            </div>
+
+            <button type="button" class="feed-btn" id="feed-blue" data-member="blue" aria-label="Feed Dorayaki to Blue Mini-Dora">
+              <svg width="20" height="20" viewBox="0 0 32 32" aria-hidden="true">
+                <ellipse cx="16" cy="19" rx="13" ry="7" fill="#c97b2c" stroke="#5e3208" stroke-width="1.8"/>
+                <ellipse cx="16" cy="16" rx="12" ry="4" fill="#5c2c16"/>
+                <ellipse cx="16" cy="13" rx="13" ry="7" fill="#e59a45" stroke="#5e3208" stroke-width="1.8"/>
+              </svg>
+              Feed Dorayaki
+            </button>
+          </article>
+
+          <!-- Yellow Mini-Dora -->
+          <article class="dora-card" data-member="yellow" aria-labelledby="name-yellow">
+            <div class="dora-header">
+              <svg class="dora-avatar" viewBox="0 0 100 100" role="img" aria-label="Yellow Mini-Dora smiling face">
+                <circle cx="50" cy="50" r="44" fill="#f4c430" stroke="#132238" stroke-width="3"/>
+                <ellipse cx="50" cy="58" rx="35" ry="30" fill="#ffffff" stroke="#132238" stroke-width="2.5"/>
+                <ellipse cx="41" cy="34" rx="9" ry="11" fill="#ffffff" stroke="#132238" stroke-width="2.5"/>
+                <ellipse cx="59" cy="34" rx="9" ry="11" fill="#ffffff" stroke="#132238" stroke-width="2.5"/>
+                <circle cx="43" cy="35" r="3.5" fill="#132238"/>
+                <circle cx="57" cy="35" r="3.5" fill="#132238"/>
+                <circle cx="50" cy="46" r="6" fill="#e63946" stroke="#132238" stroke-width="2"/>
+                <circle cx="48" cy="44" r="1.8" fill="#ffffff"/>
+                <line x1="50" y1="52" x2="50" y2="66" stroke="#132238" stroke-width="2.5" stroke-linecap="round"/>
+                <path d="M33 63 Q50 78 67 63" fill="none" stroke="#132238" stroke-width="2.8" stroke-linecap="round"/>
+                <line x1="17" y1="48" x2="34" y2="51" stroke="#132238" stroke-width="2" stroke-linecap="round"/>
+                <line x1="16" y1="56" x2="34" y2="56" stroke="#132238" stroke-width="2" stroke-linecap="round"/>
+                <line x1="18" y1="64" x2="35" y2="61" stroke="#132238" stroke-width="2" stroke-linecap="round"/>
+                <line x1="83" y1="48" x2="66" y2="51" stroke="#132238" stroke-width="2" stroke-linecap="round"/>
+                <line x1="84" y1="56" x2="66" y2="56" stroke="#132238" stroke-width="2" stroke-linecap="round"/>
+                <line x1="82" y1="64" x2="65" y2="61" stroke="#132238" stroke-width="2" stroke-linecap="round"/>
+                <rect x="26" y="83" width="48" height="7" rx="3.5" fill="#e63946" stroke="#132238" stroke-width="2"/>
+                <circle cx="50" cy="89" r="6" fill="#f4c430" stroke="#132238" stroke-width="2"/>
+              </svg>
+              <div>
+                <h3 class="dora-name" id="name-yellow">Yellow Mini-Dora</h3>
+                <span class="dora-role role-yellow">Snack &amp; Morale</span>
+              </div>
+            </div>
+
+            <div class="energy-block">
+              <div class="energy-row">
+                <span>Energy &amp; Happiness</span>
+                <span class="energy-value" id="energy-yellow">60%</span>
+              </div>
+              <div class="energy-track" role="progressbar" aria-label="Yellow Mini-Dora energy" aria-valuemin="0" aria-valuemax="100" aria-valuenow="60" id="bar-wrap-yellow">
+                <div class="energy-fill energy-fill-yellow" id="bar-yellow" style="width: 60%;"></div>
+              </div>
+              <div class="treat-meta">
+                <span>Dorayaki eaten: <strong id="treats-yellow">1</strong></span>
+                <span id="mood-yellow">Snacky!</span>
+              </div>
+            </div>
+
+            <button type="button" class="feed-btn" id="feed-yellow" data-member="yellow" aria-label="Feed Dorayaki to Yellow Mini-Dora">
+              <svg width="20" height="20" viewBox="0 0 32 32" aria-hidden="true">
+                <ellipse cx="16" cy="19" rx="13" ry="7" fill="#c97b2c" stroke="#5e3208" stroke-width="1.8"/>
+                <ellipse cx="16" cy="16" rx="12" ry="4" fill="#5c2c16"/>
+                <ellipse cx="16" cy="13" rx="13" ry="7" fill="#e59a45" stroke="#5e3208" stroke-width="1.8"/>
+              </svg>
+              Feed Dorayaki
+            </button>
+          </article>
+        </div>
+      </section>
+
+      <section class="mission-panel" aria-labelledby="missions-heading" style="margin-top: 28px;">
+        <div class="section-heading" style="margin-top: 0;">
+          <h2 id="missions-heading">Mission Board</h2>
+          <span class="section-hint">Create, assign, filter &amp; complete tasks</span>
+        </div>
+
+        <form id="task-form" class="task-form">
+          <div class="field-group">
+            <label for="task-input" class="field-label">Mission Title</label>
+            <input
+              id="task-input"
+              class="text-input"
+              type="text"
+              placeholder="e.g., Calibrate Anywhere Door coordinates"
+              required
+              maxlength="120"
+            />
+          </div>
+
+          <div class="field-group">
+            <label for="assignee-select" class="field-label">Assign To</label>
+            <select id="assignee-select" class="select-input">
+              <option value="red">Red Mini-Dora</option>
+              <option value="blue">Blue Mini-Dora</option>
+              <option value="yellow">Yellow Mini-Dora</option>
+            </select>
+          </div>
+
+          <button type="submit" id="add-task-btn" class="add-btn">
+            + Add Mission
+          </button>
+        </form>
+
+        <div class="mission-toolbar">
+          <div class="filter-group" role="group" aria-label="Filter missions">
+            <button type="button" class="filter-btn" id="filter-all" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" class="filter-btn" id="filter-active" data-filter="active" aria-pressed="false">Active</button>
+            <button type="button" class="filter-btn" id="filter-done" data-filter="done" aria-pressed="false">Done</button>
+          </div>
+          <div class="live-status" id="live-announcement" aria-live="polite">
+            Showing all missions
+          </div>
+        </div>
+
+        <ul id="task-list" class="task-list" aria-label="Mission list"></ul>
+        <div id="empty-state" class="empty-state" hidden>
+          No missions in this view. Add a new mission above!
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      Mini-Dora Squad Commander &bull; Powered by 4D-Pocket Engineering &amp; Dorayaki
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const SQUAD = {
+        red: { name: "Red Mini-Dora", badgeClass: "badge-red", energy: 70, treats: 2 },
+        blue: { name: "Blue Mini-Dora", badgeClass: "badge-blue", energy: 80, treats: 3 },
+        yellow: { name: "Yellow Mini-Dora", badgeClass: "badge-yellow", energy: 60, treats: 1 }
+      };
+      const cheerTimers = {};
+
+      let tasks = [
+        { id: 1, title: "Inspect Take-copter battery cells", assignee: "red", done: false },
+        { id: 2, title: "Sync Time Machine navigation logs", assignee: "blue", done: true },
+        { id: 3, title: "Restock fresh dorayaki in 4D pocket", assignee: "yellow", done: false }
+      ];
+      let nextTaskId = 4;
+      let currentFilter = "all";
+
+      const taskForm = document.getElementById("task-form");
+      const taskInput = document.getElementById("task-input");
+      const assigneeSelect = document.getElementById("assignee-select");
+      const taskList = document.getElementById("task-list");
+      const emptyState = document.getElementById("empty-state");
+      const liveAnnouncement = document.getElementById("live-announcement");
+
+      const totalCountEl = document.getElementById("total-count");
+      const activeCountEl = document.getElementById("active-count");
+      const doneCountEl = document.getElementById("done-count");
+
+      const filterButtons = [
+        document.getElementById("filter-all"),
+        document.getElementById("filter-active"),
+        document.getElementById("filter-done")
+      ];
+
+      function getMoodLabel(energy) {
+        if (energy >= 100) return "Max Dora-Power!";
+        if (energy >= 80) return "Cheerful!";
+        if (energy >= 65) return "Ready!";
+        return "Snacky!";
+      }
+
+      function feedDorayaki(memberKey) {
+        const member = SQUAD[memberKey];
+        if (!member) return;
+
+        member.energy = Math.min(100, member.energy + 10);
+        member.treats += 1;
+
+        const energyEl = document.getElementById(`energy-${memberKey}`);
+        const barEl = document.getElementById(`bar-${memberKey}`);
+        const barWrapEl = document.getElementById(`bar-wrap-${memberKey}`);
+        const treatsEl = document.getElementById(`treats-${memberKey}`);
+        const moodEl = document.getElementById(`mood-${memberKey}`);
+        const cardEl = document.querySelector(`.dora-card[data-member="${memberKey}"]`);
+
+        energyEl.textContent = `${member.energy}%`;
+        barEl.style.width = `${member.energy}%`;
+        barWrapEl.setAttribute("aria-valuenow", String(member.energy));
+        treatsEl.textContent = String(member.treats);
+        moodEl.textContent = getMoodLabel(member.energy);
+
+        if (cardEl) {
+          clearTimeout(cheerTimers[memberKey]);
+          cardEl.classList.remove("cheering");
+          void cardEl.offsetWidth;
+          cardEl.classList.add("cheering");
+          cheerTimers[memberKey] = setTimeout(() => cardEl.classList.remove("cheering"), 320);
+        }
+
+        liveAnnouncement.textContent = `Fed dorayaki to ${member.name}! Energy is now ${member.energy}%.`;
+      }
+
+      function updateSummaryCounts() {
+        const total = tasks.length;
+        const done = tasks.filter((t) => t.done).length;
+        const active = total - done;
+
+        totalCountEl.textContent = String(total);
+        activeCountEl.textContent = String(active);
+        doneCountEl.textContent = String(done);
+      }
+
+      function getFilteredTasks() {
+        if (currentFilter === "active") return tasks.filter((t) => !t.done);
+        if (currentFilter === "done") return tasks.filter((t) => t.done);
+        return tasks;
+      }
+
+      function renderTasks() {
+        updateSummaryCounts();
+        const visibleTasks = getFilteredTasks();
+        taskList.innerHTML = "";
+
+        if (visibleTasks.length === 0) {
+          emptyState.hidden = false;
+          return;
+        }
+        emptyState.hidden = true;
+
+        visibleTasks.forEach((task) => {
+          const member = SQUAD[task.assignee] || SQUAD.blue;
+          const li = document.createElement("li");
+          li.className = `task-item${task.done ? " is-done" : ""}`;
+          li.dataset.taskId = String(task.id);
+
+          const mainDiv = document.createElement("div");
+          mainDiv.className = "task-main";
+
+          const checkbox = document.createElement("input");
+          checkbox.type = "checkbox";
+          checkbox.className = "task-checkbox";
+          checkbox.checked = task.done;
+          checkbox.id = `task-check-${task.id}`;
+          checkbox.setAttribute("aria-label", `Mark "${task.title}" as ${task.done ? "active" : "done"}`);
+          checkbox.addEventListener("change", () => toggleTask(task.id));
+
+          const titleSpan = document.createElement("span");
+          titleSpan.className = "task-title";
+          titleSpan.textContent = task.title;
+
+          mainDiv.appendChild(checkbox);
+          mainDiv.appendChild(titleSpan);
+
+          const actionsDiv = document.createElement("div");
+          actionsDiv.className = "task-actions";
+
+          const badge = document.createElement("span");
+          badge.className = `assignee-badge ${member.badgeClass}`;
+          const dot = document.createElement("span");
+          dot.className = "badge-dot";
+          dot.setAttribute("aria-hidden", "true");
+          badge.appendChild(dot);
+          badge.appendChild(document.createTextNode(member.name));
+
+          const deleteBtn = document.createElement("button");
+          deleteBtn.type = "button";
+          deleteBtn.className = "delete-btn";
+          deleteBtn.textContent = "Delete";
+          deleteBtn.setAttribute("aria-label", `Delete mission: ${task.title}`);
+          deleteBtn.addEventListener("click", () => deleteTask(task.id));
+
+          actionsDiv.appendChild(badge);
+          actionsDiv.appendChild(deleteBtn);
+
+          li.appendChild(mainDiv);
+          li.appendChild(actionsDiv);
+          taskList.appendChild(li);
+        });
+      }
+
+      function addTask(title, assignee) {
+        const trimmed = title.trim();
+        if (!trimmed) {
+          liveAnnouncement.textContent = "Please enter a mission title before adding.";
+          return;
+        }
+        const member = SQUAD[assignee] || SQUAD.blue;
+        tasks.unshift({
+          id: nextTaskId++,
+          title: trimmed,
+          assignee,
+          done: false
+        });
+        renderTasks();
+        liveAnnouncement.textContent = `Added mission "${trimmed}" for ${member.name}.`;
+      }
+
+      function toggleTask(id) {
+        const task = tasks.find((t) => t.id === id);
+        if (!task) return;
+        task.done = !task.done;
+        renderTasks();
+        liveAnnouncement.textContent = `Mission "${task.title}" marked as ${task.done ? "done" : "active"}.`;
+      }
+
+      function deleteTask(id) {
+        const target = tasks.find((t) => t.id === id);
+        tasks = tasks.filter((t) => t.id !== id);
+        renderTasks();
+        if (target) {
+          liveAnnouncement.textContent = `Deleted mission "${target.title}".`;
+        }
+      }
+
+      function setFilter(nextFilter) {
+        currentFilter = nextFilter;
+        filterButtons.forEach((btn) => {
+          const active = btn.dataset.filter === nextFilter;
+          btn.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+        const labelMap = {
+          all: "Showing all missions",
+          active: "Showing active missions",
+          done: "Showing completed missions"
+        };
+        liveAnnouncement.textContent = labelMap[nextFilter] || "Showing missions";
+        renderTasks();
+      }
+
+      taskForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        addTask(taskInput.value, assigneeSelect.value);
+        taskInput.value = "";
+        taskInput.focus();
+      });
+
+      filterButtons.forEach((btn) => {
+        btn.addEventListener("click", () => setFilter(btn.dataset.filter));
+      });
+
+      document.querySelectorAll(".feed-btn").forEach((btn) => {
+        btn.addEventListener("click", () => feedDorayaki(btn.dataset.member));
+      });
+
+      renderTasks();
+    })();
+  </script>
+</body>
+</html>
